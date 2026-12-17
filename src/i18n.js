@@ -13,7 +13,7 @@ export const uiText = {
     hint: 'Think through your answer first, then reveal the reference answer.',
     emptyTitle: 'Answer hidden',
     emptyHint: 'Try answering out loud first, then click "Show Answer".',
-    docTitle: 'Frontend Interview Prep',
+    docTitle: 'Full-Stack Interview Prep',
   },
   zh: {
     question: '题目',
@@ -29,6 +29,6 @@ export const uiText = {
     hint: '先自己想一想，再查看参考答案。',
     emptyTitle: '答案已隐藏',
     emptyHint: '先试着口头回答一遍，然后点击「显示答案」。',
-    docTitle: '前端面试题库',
+    docTitle: '全栈面试题库',
   },
 }
