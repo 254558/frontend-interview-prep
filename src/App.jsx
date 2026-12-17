@@ -1,0 +1,365 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { marked } from 'marked'
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  CheckCheck,
+  ChevronDown,
+  CircleCheck,
+  Eye,
+  EyeOff,
+  Shuffle,
+} from 'lucide-react'
+import { categories, questions } from './data'
+import { uiText } from './i18n'
+import './App.css'
+
+const STORAGE_PREFIX = 'interview-prep:v1'
+const LANG_KEY = `${STORAGE_PREFIX}:lang`
+const MASTERED_KEY = `${STORAGE_PREFIX}:mastered`
+
+marked.setOptions({ gfm: true, breaks: false })
+
+function loadLang() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY)
+    return saved === 'zh' || saved === 'en' ? saved : 'en'
+  } catch {
+    return 'en'
+  }
+}
+
+function saveLang(lang) {
+  try {
+    localStorage.setItem(LANG_KEY, lang)
+  } catch {
+    // Ignore if the browser disables localStorage
+  }
+}
+
+function loadMastered() {
+  try {
+    const raw = localStorage.getItem(MASTERED_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    return new Set(Array.isArray(parsed) ? parsed : [])
+  } catch {
+    return new Set()
+  }
+}
+
+function QuestionMenu({ currentIndex, label, lang, mastered, onSelect }) {
+  const [open, setOpen] = useState(false)
+  const menuRef = useRef(null)
+
+  useEffect(() => {
+    if (!open) return
+
+    function handlePointerDown(event) {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open])
+
+  return (
+    <div className="question-menu" ref={menuRef}>
+      <button
+        type="button"
+        className="menu-button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span>{label}</span>
+        <span className="menu-count">
+          {currentIndex + 1} / {questions.length}
+        </span>
+        <ChevronDown size={15} aria-hidden="true" />
+      </button>
+
+      {open && (
+        <ul className="menu-list">
+          {categories.map((category) => {
+            const items = questions
+              .map((item, index) => ({ item, index }))
+              .filter(({ item }) => item.category === category.id)
+
+            if (items.length === 0) return null
+
+            return (
+              <li key={category.id}>
+                <div className="menu-category">{category.title[lang]}</div>
+                <ul className="menu-group">
+                  {items.map(({ item, index }) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className={`menu-item${
+                          index === currentIndex ? ' active' : ''
+                        }`}
+                        onClick={() => {
+                          onSelect(index)
+                          setOpen(false)
+                        }}
+                      >
+                        <span className="menu-number">{index + 1}</span>
+                        <span className="menu-title">{item.q[lang]}</span>
+                        {mastered.has(item.id) && (
+                          <Check
+                            size={14}
+                            className="menu-check"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+export default function App() {
+  const [lang, setLang] = useState(loadLang)
+  const [index, setIndex] = useState(0)
+  const [revealed, setRevealed] = useState(false)
+  const [mastered, setMastered] = useState(loadMastered)
+  const answerRef = useRef(null)
+
+  const t = uiText[lang]
+  const item = questions[index]
+  const category = categories.find((entry) => entry.id === item.category)
+  const isMastered = mastered.has(item.id)
+  const masteredCount = questions.filter((q) => mastered.has(q.id)).length
+
+  const answerHtml = useMemo(
+    () => (revealed ? marked.parse(item.a[lang]) : ''),
+    [revealed, item, lang],
+  )
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
+    document.title = uiText[lang].docTitle
+  }, [lang])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MASTERED_KEY, JSON.stringify([...mastered]))
+    } catch {
+      // Ignore
+    }
+  }, [mastered])
+
+  // On mobile, bring the revealed answer into view
+  useEffect(() => {
+    if (revealed && answerRef.current) {
+      answerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [revealed])
+
+  const goTo = useCallback((nextIndex) => {
+    if (nextIndex < 0 || nextIndex >= questions.length) return
+    setIndex(nextIndex)
+    setRevealed(false)
+    window.scrollTo({ top: 0 })
+  }, [])
+
+  useEffect(() => {
+    function handleKey(event) {
+      if (
+        event.target instanceof HTMLElement &&
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)
+      ) {
+        return
+      }
+      if (event.key === 'ArrowLeft' && index > 0) {
+        event.preventDefault()
+        goTo(index - 1)
+      } else if (event.key === 'ArrowRight' && index < questions.length - 1) {
+        event.preventDefault()
+        goTo(index + 1)
+      } else if (
+        event.key === ' ' &&
+        !(event.target instanceof HTMLButtonElement)
+      ) {
+        event.preventDefault()
+        setRevealed((value) => !value)
+      }
+    }
+
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [index, goTo])
+
+  function switchLang(nextLang) {
+    if (nextLang === lang) return
+    setLang(nextLang)
+    saveLang(nextLang)
+  }
+
+  function toggleReveal() {
+    setRevealed((value) => !value)
+  }
+
+  function toggleMastered() {
+    setMastered((prev) => {
+      const next = new Set(prev)
+      if (next.has(item.id)) next.delete(item.id)
+      else next.add(item.id)
+      return next
+    })
+  }
+
+  function pickRandom() {
+    if (questions.length <= 1) return
+    let next = index
+    while (next === index) {
+      next = Math.floor(Math.random() * questions.length)
+    }
+    goTo(next)
+  }
+
+  return (
+    <div className="app">
+      <div className="layout">
+        <header className="topbar">
+          <QuestionMenu
+            currentIndex={index}
+            label={t.question}
+            lang={lang}
+            mastered={mastered}
+            onSelect={goTo}
+          />
+          <div className="topbar-right">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={pickRandom}
+              aria-label={t.random}
+              title={t.random}
+            >
+              <Shuffle size={17} aria-hidden="true" />
+            </button>
+            <div className="lang-switch" role="group" aria-label="Language">
+              <button
+                type="button"
+                className={lang === 'en' ? 'active' : ''}
+                aria-pressed={lang === 'en'}
+                onClick={() => switchLang('en')}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                className={lang === 'zh' ? 'active' : ''}
+                aria-pressed={lang === 'zh'}
+                onClick={() => switchLang('zh')}
+              >
+                中文
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="content">
+          <div className="question-meta">
+            <span className="category-label">{category.title[lang]}</span>
+            <span className="mastered-count" title={t.masteredShort}>
+              <CircleCheck size={14} aria-hidden="true" />
+              {masteredCount} / {questions.length}
+            </span>
+          </div>
+
+          <h1 className="question-title">{item.q[lang]}</h1>
+          <p className="question-hint">{t.hint}</p>
+
+          <div className="actions">
+            <button type="button" className="primary-btn" onClick={toggleReveal}>
+              {revealed ? (
+                <EyeOff size={17} aria-hidden="true" />
+              ) : (
+                <Eye size={17} aria-hidden="true" />
+              )}
+              {revealed ? t.hide : t.show}
+            </button>
+            <button
+              type="button"
+              className={`secondary-btn${isMastered ? ' is-mastered' : ''}`}
+              onClick={toggleMastered}
+            >
+              {isMastered ? (
+                <CheckCheck size={17} aria-hidden="true" />
+              ) : (
+                <Check size={17} aria-hidden="true" />
+              )}
+              {isMastered ? t.mastered : t.markMastered}
+            </button>
+          </div>
+
+          <section
+            className="answer-section"
+            ref={answerRef}
+            aria-label={lang === 'zh' ? '参考答案' : 'Reference answer'}
+          >
+            {revealed ? (
+              <>
+                <div className="answer-heading">
+                  <BookOpen size={15} aria-hidden="true" />
+                  {t.answer}
+                </div>
+                <article
+                  className="answer-content"
+                  dangerouslySetInnerHTML={{ __html: answerHtml }}
+                />
+              </>
+            ) : (
+              <div className="answer-empty">
+                <EyeOff size={22} aria-hidden="true" />
+                <p>{t.emptyTitle}</p>
+                <span>{t.emptyHint}</span>
+              </div>
+            )}
+          </section>
+        </main>
+
+        <nav className="bottom-nav" aria-label="Question navigation">
+          <button
+            type="button"
+            className="nav-btn"
+            onClick={() => goTo(index - 1)}
+            disabled={index === 0}
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            {t.prev}
+          </button>
+          <button
+            type="button"
+            className="nav-btn next"
+            onClick={() => goTo(index + 1)}
+            disabled={index === questions.length - 1}
+          >
+            {t.next}
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </nav>
+      </div>
+    </div>
+  )
+}

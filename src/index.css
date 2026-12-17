@@ -1,0 +1,66 @@
+:root {
+  /* VS Code Dark+ palette */
+  --bg: #1e1e1e;
+  --bg-soft: #252526;
+  --bg-raised: #3a3d41;
+  --bg-hover: #45494e;
+  --text: #cccccc;
+  --text-strong: #e7e7e7;
+  --text-body: #c5c5c5;
+  --muted: #9d9d9d;
+  --faint: #858585;
+  --border: #3c3c3c;
+  --border-muted: #2d2d30;
+  --accent: #4daafc;
+  --accent-soft: rgba(14, 99, 156, 0.25);
+  --code-bg: #252526;
+  --btn-primary: #0e639c;
+  --btn-primary-hover: #1177bb;
+  --success: #73c991;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --font-mono: Menlo, Monaco, Consolas, 'Courier New', monospace;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+  user-select: none;
+  -webkit-user-select: none;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 2px;
+  touch-action: manipulation;
+}
