@@ -4,6 +4,7 @@ import { browserQuestions } from './browser'
 import { fastapiQuestions } from './fastapi'
 import { agentQuestions } from './agent'
 import { databaseQuestions } from './database'
+import { testingQuestions } from './testing'
 import { projectQuestions } from './project'
 import { behavioralQuestions } from './behavioral'
 
@@ -14,6 +15,7 @@ export const categories = [
   { id: 'fastapi', title: { en: 'FastAPI & Backend', zh: 'FastAPI 后端' } },
   { id: 'agent', title: { en: 'AI Agent Development', zh: 'AI Agent 开发' } },
   { id: 'database', title: { en: 'Database & Deployment', zh: '数据库与部署' } },
+  { id: 'testing', title: { en: 'Testing & QA', zh: '测试与质量' } },
   { id: 'project', title: { en: 'Projects & Scenarios', zh: '项目与场景' } },
   { id: 'behavioral', title: { en: 'Behavioral & HR', zh: '行为与 HR 面试' } },
 ]
@@ -24,7 +26,8 @@ export const tracks = [
   { id: 'backend', title: { en: 'Backend', zh: '后端' } },
   { id: 'agent', title: { en: 'Agent Dev', zh: 'Agent 开发' } },
   { id: 'devops', title: { en: 'DevOps', zh: '运维' } },
-  { id: 'general', title: { en: 'General', zh: '通用' } },
+  { id: 'testing', title: { en: 'QA / Testing', zh: '测试' } },
+  { id: 'hr', title: { en: 'HR & Behavioral', zh: '人事 / HR' } },
 ]
 
 const categoryTrack = {
@@ -35,7 +38,8 @@ const categoryTrack = {
   fastapi: 'backend',
   agent: 'agent',
   database: 'devops',
-  behavioral: 'general',
+  testing: 'testing',
+  behavioral: 'hr',
 }
 
 const questionTrackOverrides = {
@@ -49,6 +53,7 @@ const rawQuestions = [
   ...fastapiQuestions,
   ...agentQuestions,
   ...databaseQuestions,
+  ...testingQuestions,
   ...projectQuestions,
   ...behavioralQuestions,
 ]

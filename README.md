@@ -1,6 +1,6 @@
 # Full-Stack Interview Prep
 
-A mobile-first, VS Code Dark+ styled full-stack interview question bank with 67 bilingual (EN / 中文) questions.
+A mobile-first, VS Code Dark+ styled full-stack interview question bank with 75 bilingual (EN / 中文) questions.
 
 ## Categories
 
@@ -10,6 +10,7 @@ A mobile-first, VS Code Dark+ styled full-stack interview question bank with 67 
 - FastAPI & Backend (10): ASGI/Uvicorn/async, params & Pydantic, Depends, sync vs async, auth/JWT, REST design, SQLAlchemy/Alembic, background tasks, testing, deployment
 - AI Agent Development (10): agent vs workflow, tool calling, RAG, MCP, memory, SSE streaming, evaluation, guardrails, ReAct/planning patterns, fallback & cost control
 - Database & Deployment (6): SQL vs NoSQL, indexes & slow queries, transactions/isolation, Redis caching, message queues, Docker/Nginx/CI-CD
+- Testing & QA (8): test pyramid, frontend testing (Vitest/RTL), React component/hook testing, backend API testing, mocks/stubs/fakes, test case design, Playwright/Cypress E2E, performance/load testing
 - Projects & Scenarios (4): approval workflow design, large forms/tables, high-frequency real-time rendering, production troubleshooting
 - Behavioral & HR (16): self-intro, why company, hardest problem, greatest achievement, failure, disagreement, career plan, salary, strengths/weaknesses, pressure, prioritization, unclear requirements, etc.
 

@@ -44,7 +44,8 @@ function saveLang(lang) {
 function loadTrack() {
   try {
     const saved = localStorage.getItem(TRACK_KEY)
-    return tracks.some((track) => track.id === saved) ? saved : 'all'
+    const normalized = saved === 'general' ? 'hr' : saved
+    return tracks.some((track) => track.id === normalized) ? normalized : 'all'
   } catch {
     return 'all'
   }
