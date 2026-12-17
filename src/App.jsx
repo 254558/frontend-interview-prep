@@ -173,6 +173,7 @@ function TrackMenu({ value, onChange, lang }) {
         className="track-button"
         aria-expanded={open}
         aria-haspopup="true"
+        style={{ color: active.color }}
         onClick={() => setOpen((current) => !current)}
       >
         <ListFilter size={14} aria-hidden="true" />
@@ -199,7 +200,13 @@ function TrackMenu({ value, onChange, lang }) {
                     setOpen(false)
                   }}
                 >
-                  <span>{track.title[lang]}</span>
+                  <span className="track-name">
+                    <span
+                      className="track-dot"
+                      style={{ backgroundColor: track.color }}
+                    />
+                    {track.title[lang]}
+                  </span>
                   <span className="track-count">{count}</span>
                 </button>
               </li>
@@ -230,6 +237,7 @@ export default function App() {
   const currentIndex = Math.min(index, trackQuestions.length - 1)
   const item = trackQuestions[currentIndex]
   const category = categories.find((entry) => entry.id === item.category)
+  const itemTrack = tracks.find((entry) => entry.id === item.track) ?? tracks[0]
   const isMastered = mastered.has(item.id)
   const masteredCount = trackQuestions.filter((q) => mastered.has(q.id)).length
 
@@ -365,7 +373,12 @@ export default function App() {
 
         <main className="content">
           <div className="question-meta">
-            <span className="category-label">{category.title[lang]}</span>
+            <span
+              className="category-label"
+              style={{ color: itemTrack.color }}
+            >
+              {category.title[lang]}
+            </span>
             <span className="mastered-count" title={t.masteredShort}>
               <CircleCheck size={14} aria-hidden="true" />
               {masteredCount} / {trackQuestions.length}
@@ -406,7 +419,11 @@ export default function App() {
             {revealed ? (
               <>
                 <div className="answer-heading">
-                  <BookOpen size={15} aria-hidden="true" />
+                  <BookOpen
+                    size={15}
+                    aria-hidden="true"
+                    style={{ color: itemTrack.color }}
+                  />
                   {t.answer}
                 </div>
                 <article

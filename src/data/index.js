@@ -21,13 +21,13 @@ export const categories = [
 ]
 
 export const tracks = [
-  { id: 'all', title: { en: 'All', zh: '全部' } },
-  { id: 'frontend', title: { en: 'Frontend', zh: '前端' } },
-  { id: 'backend', title: { en: 'Backend', zh: '后端' } },
-  { id: 'agent', title: { en: 'Agent', zh: 'Agent 开发' } },
-  { id: 'devops', title: { en: 'DevOps', zh: '运维' } },
-  { id: 'testing', title: { en: 'Testing', zh: '测试' } },
-  { id: 'hr', title: { en: 'HR', zh: '人事' } },
+  { id: 'all', color: '#cccccc', title: { en: 'All', zh: '全部' } },
+  { id: 'frontend', color: '#4daafc', title: { en: 'Frontend', zh: '前端' } },
+  { id: 'backend', color: '#73c991', title: { en: 'Backend', zh: '后端' } },
+  { id: 'agent', color: '#c586c0', title: { en: 'Agent', zh: 'Agent 开发' } },
+  { id: 'devops', color: '#e5a15c', title: { en: 'DevOps', zh: '运维' } },
+  { id: 'testing', color: '#dcdcaa', title: { en: 'Testing', zh: '测试' } },
+  { id: 'hr', color: '#f48771', title: { en: 'HR', zh: '人事' } },
 ]
 
 const categoryTrack = {

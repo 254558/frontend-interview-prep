@@ -295,6 +295,19 @@
   background: var(--bg-raised);
 }
 
+.track-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.track-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
 .track-item.active {
   background: #094771;
   color: #fff;
