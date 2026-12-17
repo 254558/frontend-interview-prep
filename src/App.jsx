@@ -108,7 +108,7 @@ function QuestionMenu({ items, currentIndex, label, lang, mastered, onSelect }) 
         aria-haspopup="true"
         onClick={() => setOpen((value) => !value)}
       >
-        <span>{label}</span>
+        <span className="menu-label">{label}</span>
         <span className="menu-count">
           {currentIndex + 1} / {items.length}
         </span>
@@ -340,24 +340,18 @@ export default function App() {
     <div className="app">
       <div className="layout">
         <header className="topbar">
-          <QuestionMenu
-            items={trackQuestions}
-            currentIndex={currentIndex}
-            label={t.question}
-            lang={lang}
-            mastered={mastered}
-            onSelect={goTo}
-          />
+          <div className="topbar-left">
+            <QuestionMenu
+              items={trackQuestions}
+              currentIndex={currentIndex}
+              label={t.question}
+              lang={lang}
+              mastered={mastered}
+              onSelect={goTo}
+            />
+            <TrackMenu value={track} onChange={switchTrack} lang={lang} />
+          </div>
           <div className="topbar-right">
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={pickRandom}
-              aria-label={t.random}
-              title={t.random}
-            >
-              <Shuffle size={17} aria-hidden="true" />
-            </button>
             <div className="lang-switch" role="group" aria-label="Language">
               <button
                 type="button"
@@ -381,10 +375,7 @@ export default function App() {
 
         <main className="content">
           <div className="question-meta">
-            <div className="question-meta-left">
-              <TrackMenu value={track} onChange={switchTrack} lang={lang} />
-              <span className="category-label">{category.title[lang]}</span>
-            </div>
+            <span className="category-label">{category.title[lang]}</span>
             <span className="mastered-count" title={t.masteredShort}>
               <CircleCheck size={14} aria-hidden="true" />
               {masteredCount} / {trackQuestions.length}
@@ -452,6 +443,15 @@ export default function App() {
           >
             <ArrowLeft size={16} aria-hidden="true" />
             {t.prev}
+          </button>
+          <button
+            type="button"
+            className="nav-btn icon-only"
+            onClick={pickRandom}
+            aria-label={t.random}
+            title={t.random}
+          >
+            <Shuffle size={17} aria-hidden="true" />
           </button>
           <button
             type="button"

@@ -24,10 +24,10 @@ export const tracks = [
   { id: 'all', title: { en: 'All', zh: '全部' } },
   { id: 'frontend', title: { en: 'Frontend', zh: '前端' } },
   { id: 'backend', title: { en: 'Backend', zh: '后端' } },
-  { id: 'agent', title: { en: 'Agent Dev', zh: 'Agent 开发' } },
+  { id: 'agent', title: { en: 'Agent', zh: 'Agent 开发' } },
   { id: 'devops', title: { en: 'DevOps', zh: '运维' } },
-  { id: 'testing', title: { en: 'QA / Testing', zh: '测试' } },
-  { id: 'hr', title: { en: 'HR & Behavioral', zh: '人事 / HR' } },
+  { id: 'testing', title: { en: 'Testing', zh: '测试' } },
+  { id: 'hr', title: { en: 'HR', zh: '人事' } },
 ]
 
 const categoryTrack = {
