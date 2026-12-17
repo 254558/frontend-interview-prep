@@ -19,7 +19,7 @@ A mobile-first, VS Code Dark+ styled full-stack interview question bank with 75 
 - Flashcard flow: answers stay hidden until you click "Show Answer"; navigating resets the answer
 - Bilingual: one-click EN / 中文 switch for questions, answers, and UI
 - Mastery tracking: mark questions as mastered; progress saved in localStorage
-- Question menu grouped by category, random question, keyboard shortcuts (`←` / `→` / `Space`)
+- Question menu grouped by category, keyboard shortcuts (`←` / `→` / `Space`)
 - Mobile-first: sticky top bar, fixed bottom navigation, large touch targets, safe-area support
 
 ## Run

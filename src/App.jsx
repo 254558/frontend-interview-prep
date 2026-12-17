@@ -11,7 +11,6 @@ import {
   Eye,
   EyeOff,
   ListFilter,
-  Shuffle,
 } from 'lucide-react'
 import { categories, questions, tracks } from './data'
 import { uiText } from './i18n'
@@ -104,11 +103,11 @@ function QuestionMenu({ items, currentIndex, label, lang, mastered, onSelect }) 
       <button
         type="button"
         className="menu-button"
+        aria-label={`${label} ${currentIndex + 1} / ${items.length}`}
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((value) => !value)}
       >
-        <span className="menu-label">{label}</span>
         <span className="menu-count">
           {currentIndex + 1} / {items.length}
         </span>
@@ -327,15 +326,6 @@ export default function App() {
     })
   }
 
-  function pickRandom() {
-    if (trackQuestions.length <= 1) return
-    let next = currentIndex
-    while (next === currentIndex) {
-      next = Math.floor(Math.random() * trackQuestions.length)
-    }
-    goTo(next)
-  }
-
   return (
     <div className="app">
       <div className="layout">
@@ -443,15 +433,6 @@ export default function App() {
           >
             <ArrowLeft size={16} aria-hidden="true" />
             {t.prev}
-          </button>
-          <button
-            type="button"
-            className="nav-btn icon-only"
-            onClick={pickRandom}
-            aria-label={t.random}
-            title={t.random}
-          >
-            <Shuffle size={17} aria-hidden="true" />
           </button>
           <button
             type="button"
