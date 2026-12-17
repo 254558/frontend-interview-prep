@@ -10,15 +10,17 @@ import {
   CircleCheck,
   Eye,
   EyeOff,
+  ListFilter,
   Shuffle,
 } from 'lucide-react'
-import { categories, questions } from './data'
+import { categories, questions, tracks } from './data'
 import { uiText } from './i18n'
 import './App.css'
 
 const STORAGE_PREFIX = 'interview-prep:v1'
 const LANG_KEY = `${STORAGE_PREFIX}:lang`
 const MASTERED_KEY = `${STORAGE_PREFIX}:mastered`
+const TRACK_KEY = `${STORAGE_PREFIX}:track`
 
 marked.setOptions({ gfm: true, breaks: false })
 
@@ -39,6 +41,23 @@ function saveLang(lang) {
   }
 }
 
+function loadTrack() {
+  try {
+    const saved = localStorage.getItem(TRACK_KEY)
+    return tracks.some((track) => track.id === saved) ? saved : 'all'
+  } catch {
+    return 'all'
+  }
+}
+
+function saveTrack(track) {
+  try {
+    localStorage.setItem(TRACK_KEY, track)
+  } catch {
+    // Ignore if the browser disables localStorage
+  }
+}
+
 function loadMastered() {
   try {
     const raw = localStorage.getItem(MASTERED_KEY)
@@ -49,15 +68,14 @@ function loadMastered() {
   }
 }
 
-function QuestionMenu({ currentIndex, label, lang, mastered, onSelect }) {
-  const [open, setOpen] = useState(false)
-  const menuRef = useRef(null)
+function useDismiss(open, setOpen) {
+  const ref = useRef(null)
 
   useEffect(() => {
     if (!open) return
 
     function handlePointerDown(event) {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
+      if (ref.current && !ref.current.contains(event.target)) {
         setOpen(false)
       }
     }
@@ -71,7 +89,14 @@ function QuestionMenu({ currentIndex, label, lang, mastered, onSelect }) {
       document.removeEventListener('mousedown', handlePointerDown)
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [open])
+  }, [open, setOpen])
+
+  return ref
+}
+
+function QuestionMenu({ items, currentIndex, label, lang, mastered, onSelect }) {
+  const [open, setOpen] = useState(false)
+  const menuRef = useDismiss(open, setOpen)
 
   return (
     <div className="question-menu" ref={menuRef}>
@@ -84,7 +109,7 @@ function QuestionMenu({ currentIndex, label, lang, mastered, onSelect }) {
       >
         <span>{label}</span>
         <span className="menu-count">
-          {currentIndex + 1} / {questions.length}
+          {currentIndex + 1} / {items.length}
         </span>
         <ChevronDown size={15} aria-hidden="true" />
       </button>
@@ -92,17 +117,17 @@ function QuestionMenu({ currentIndex, label, lang, mastered, onSelect }) {
       {open && (
         <ul className="menu-list">
           {categories.map((category) => {
-            const items = questions
+            const group = items
               .map((item, index) => ({ item, index }))
               .filter(({ item }) => item.category === category.id)
 
-            if (items.length === 0) return null
+            if (group.length === 0) return null
 
             return (
               <li key={category.id}>
                 <div className="menu-category">{category.title[lang]}</div>
                 <ul className="menu-group">
-                  {items.map(({ item, index }) => (
+                  {group.map(({ item, index }) => (
                     <li key={item.id}>
                       <button
                         type="button"
@@ -136,18 +161,77 @@ function QuestionMenu({ currentIndex, label, lang, mastered, onSelect }) {
   )
 }
 
+function TrackMenu({ value, onChange, lang }) {
+  const [open, setOpen] = useState(false)
+  const menuRef = useDismiss(open, setOpen)
+  const active = tracks.find((track) => track.id === value) ?? tracks[0]
+
+  return (
+    <div className="track-menu" ref={menuRef}>
+      <button
+        type="button"
+        className="track-button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((current) => !current)}
+      >
+        <ListFilter size={14} aria-hidden="true" />
+        <span>{active.title[lang]}</span>
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+
+      {open && (
+        <ul className="track-list">
+          {tracks.map((track) => {
+            const count =
+              track.id === 'all'
+                ? questions.length
+                : questions.filter((item) => item.track === track.id).length
+            return (
+              <li key={track.id}>
+                <button
+                  type="button"
+                  className={`track-item${
+                    track.id === value ? ' active' : ''
+                  }`}
+                  onClick={() => {
+                    onChange(track.id)
+                    setOpen(false)
+                  }}
+                >
+                  <span>{track.title[lang]}</span>
+                  <span className="track-count">{count}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 export default function App() {
   const [lang, setLang] = useState(loadLang)
+  const [track, setTrack] = useState(loadTrack)
   const [index, setIndex] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [mastered, setMastered] = useState(loadMastered)
   const answerRef = useRef(null)
 
   const t = uiText[lang]
-  const item = questions[index]
+  const trackQuestions = useMemo(
+    () =>
+      track === 'all'
+        ? questions
+        : questions.filter((item) => item.track === track),
+    [track],
+  )
+  const currentIndex = Math.min(index, trackQuestions.length - 1)
+  const item = trackQuestions[currentIndex]
   const category = categories.find((entry) => entry.id === item.category)
   const isMastered = mastered.has(item.id)
-  const masteredCount = questions.filter((q) => mastered.has(q.id)).length
+  const masteredCount = trackQuestions.filter((q) => mastered.has(q.id)).length
 
   const answerHtml = useMemo(
     () => (revealed ? marked.parse(item.a[lang]) : ''),
@@ -174,12 +258,15 @@ export default function App() {
     }
   }, [revealed])
 
-  const goTo = useCallback((nextIndex) => {
-    if (nextIndex < 0 || nextIndex >= questions.length) return
-    setIndex(nextIndex)
-    setRevealed(false)
-    window.scrollTo({ top: 0 })
-  }, [])
+  const goTo = useCallback(
+    (nextIndex) => {
+      if (nextIndex < 0 || nextIndex >= trackQuestions.length) return
+      setIndex(nextIndex)
+      setRevealed(false)
+      window.scrollTo({ top: 0 })
+    },
+    [trackQuestions.length],
+  )
 
   useEffect(() => {
     function handleKey(event) {
@@ -189,12 +276,15 @@ export default function App() {
       ) {
         return
       }
-      if (event.key === 'ArrowLeft' && index > 0) {
+      if (event.key === 'ArrowLeft' && currentIndex > 0) {
         event.preventDefault()
-        goTo(index - 1)
-      } else if (event.key === 'ArrowRight' && index < questions.length - 1) {
+        goTo(currentIndex - 1)
+      } else if (
+        event.key === 'ArrowRight' &&
+        currentIndex < trackQuestions.length - 1
+      ) {
         event.preventDefault()
-        goTo(index + 1)
+        goTo(currentIndex + 1)
       } else if (
         event.key === ' ' &&
         !(event.target instanceof HTMLButtonElement)
@@ -206,12 +296,21 @@ export default function App() {
 
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [index, goTo])
+  }, [currentIndex, goTo, trackQuestions.length])
 
   function switchLang(nextLang) {
     if (nextLang === lang) return
     setLang(nextLang)
     saveLang(nextLang)
+  }
+
+  function switchTrack(nextTrack) {
+    if (nextTrack === track) return
+    setTrack(nextTrack)
+    saveTrack(nextTrack)
+    setIndex(0)
+    setRevealed(false)
+    window.scrollTo({ top: 0 })
   }
 
   function toggleReveal() {
@@ -228,10 +327,10 @@ export default function App() {
   }
 
   function pickRandom() {
-    if (questions.length <= 1) return
-    let next = index
-    while (next === index) {
-      next = Math.floor(Math.random() * questions.length)
+    if (trackQuestions.length <= 1) return
+    let next = currentIndex
+    while (next === currentIndex) {
+      next = Math.floor(Math.random() * trackQuestions.length)
     }
     goTo(next)
   }
@@ -241,7 +340,8 @@ export default function App() {
       <div className="layout">
         <header className="topbar">
           <QuestionMenu
-            currentIndex={index}
+            items={trackQuestions}
+            currentIndex={currentIndex}
             label={t.question}
             lang={lang}
             mastered={mastered}
@@ -280,10 +380,13 @@ export default function App() {
 
         <main className="content">
           <div className="question-meta">
-            <span className="category-label">{category.title[lang]}</span>
+            <div className="question-meta-left">
+              <TrackMenu value={track} onChange={switchTrack} lang={lang} />
+              <span className="category-label">{category.title[lang]}</span>
+            </div>
             <span className="mastered-count" title={t.masteredShort}>
               <CircleCheck size={14} aria-hidden="true" />
-              {masteredCount} / {questions.length}
+              {masteredCount} / {trackQuestions.length}
             </span>
           </div>
 
@@ -343,8 +446,8 @@ export default function App() {
           <button
             type="button"
             className="nav-btn"
-            onClick={() => goTo(index - 1)}
-            disabled={index === 0}
+            disabled={currentIndex === 0}
+            onClick={() => goTo(currentIndex - 1)}
           >
             <ArrowLeft size={16} aria-hidden="true" />
             {t.prev}
@@ -352,8 +455,8 @@ export default function App() {
           <button
             type="button"
             className="nav-btn next"
-            onClick={() => goTo(index + 1)}
-            disabled={index === questions.length - 1}
+            disabled={currentIndex === trackQuestions.length - 1}
+            onClick={() => goTo(currentIndex + 1)}
           >
             {t.next}
             <ArrowRight size={16} aria-hidden="true" />

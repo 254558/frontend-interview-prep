@@ -18,7 +18,31 @@ export const categories = [
   { id: 'behavioral', title: { en: 'Behavioral & HR', zh: '行为与 HR 面试' } },
 ]
 
-export const questions = [
+export const tracks = [
+  { id: 'all', title: { en: 'All', zh: '全部' } },
+  { id: 'frontend', title: { en: 'Frontend', zh: '前端' } },
+  { id: 'backend', title: { en: 'Backend', zh: '后端' } },
+  { id: 'agent', title: { en: 'Agent Dev', zh: 'Agent 开发' } },
+  { id: 'devops', title: { en: 'DevOps', zh: '运维' } },
+  { id: 'general', title: { en: 'General', zh: '通用' } },
+]
+
+const categoryTrack = {
+  react: 'frontend',
+  js: 'frontend',
+  browser: 'frontend',
+  project: 'frontend',
+  fastapi: 'backend',
+  agent: 'agent',
+  database: 'devops',
+  behavioral: 'general',
+}
+
+const questionTrackOverrides = {
+  'project-04': 'devops',
+}
+
+const rawQuestions = [
   ...reactQuestions,
   ...jsQuestions,
   ...browserQuestions,
@@ -28,3 +52,9 @@ export const questions = [
   ...projectQuestions,
   ...behavioralQuestions,
 ]
+
+export const questions = rawQuestions.map((question) => ({
+  ...question,
+  track:
+    questionTrackOverrides[question.id] ?? categoryTrack[question.category],
+}))
