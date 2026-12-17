@@ -10,7 +10,6 @@ import {
   CircleCheck,
   Eye,
   EyeOff,
-  ListFilter,
 } from 'lucide-react'
 import { categories, questions, tracks } from './data'
 import { uiText } from './i18n'
@@ -173,10 +172,8 @@ function TrackMenu({ value, onChange, lang }) {
         className="track-button"
         aria-expanded={open}
         aria-haspopup="true"
-        style={{ color: active.color }}
         onClick={() => setOpen((current) => !current)}
       >
-        <ListFilter size={14} aria-hidden="true" />
         <span>{active.title[lang]}</span>
         <ChevronDown size={14} aria-hidden="true" />
       </button>
